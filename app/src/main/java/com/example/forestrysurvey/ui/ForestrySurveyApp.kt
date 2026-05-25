@@ -136,6 +136,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import com.example.forestrysurvey.data.local.TaskEntity
 import com.example.forestrysurvey.data.local.TreeEntity
@@ -864,3 +865,31 @@ private fun taskProgress(task: TaskEntity): Float = when (task.status) {
 
 // ── Double.format6 ──
 private fun Double.format6(): String = "%.6f".format(this)
+
+// ── Previews ──
+
+
+@Preview(showBackground = true)
+@Composable
+private fun Preview_EmptyState() {
+    ForestrySurveyTheme {
+        EmptyStateForest()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun Preview_StatCard() {
+    ForestrySurveyTheme {
+        StatCard("Label", "99", androidx.compose.ui.graphics.Color(0xFF4A7C59))
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun Preview_StatusPill() {
+    ForestrySurveyTheme {
+        StatusPill("Status")
+    }
+}
+
