@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("io.gitlab.arturbosch.detekt")
+    id("org.jlleitschuh.gradle.ktlint")
 }
 
 android {
@@ -62,4 +64,14 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("com.amap.api:3dmap:10.0.600")
+}
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(files("${'$'}rootDir/detekt.yml"))
+    baseline = file("${'$'}rootDir/detekt-baseline.xml")
+}
+
+ktlint {
+    version = "1.4.1"
+    android = true
 }

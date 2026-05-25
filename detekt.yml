@@ -1,0 +1,10 @@
+style:
+  MaxLineLength:
+    active: false
+  WildcardImport:
+    active: false
+naming:
+  active: true
+complexity:
+  LongParameterList:
+    active: false
