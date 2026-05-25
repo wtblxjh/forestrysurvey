@@ -1,0 +1,82 @@
+{
+  "tasks": [
+    {
+      "id": "0dfd7557-1c83-462a-9275-7453984df217",
+      "name": "广轻工",
+      "area": "南海北区",
+      "manager": "聂智恒",
+      "surveyDateMillis": 1779379200000,
+      "status": "IN_PROGRESS",
+      "createdAt": 1779449453687,
+      "updatedAt": 1779451548876,
+      "syncState": "SYNCED"
+    }
+  ],
+  "plots": [],
+  "trees": [],
+  "media": [],
+  "tracks": [],
+  "syncEvents": [
+    {
+      "id": "sync-1779700812215",
+      "createdAt": 1779700812215,
+      "counts": {
+        "tasks": 0,
+        "plots": 0,
+        "trees": 0,
+        "media": 0,
+        "tracks": 0
+      },
+      "clientTimeMillis": 1779700805650
+    },
+    {
+      "id": "sync-1779451559086",
+      "createdAt": 1779451559086,
+      "counts": {
+        "tasks": 1,
+        "plots": 0,
+        "trees": 0,
+        "media": 0,
+        "tracks": 0
+      },
+      "clientTimeMillis": 1779451558541
+    },
+    {
+      "id": "sync-1779451558911",
+      "createdAt": 1779451558911,
+      "counts": {
+        "tasks": 1,
+        "plots": 0,
+        "trees": 0,
+        "media": 0,
+        "tracks": 0
+      },
+      "clientTimeMillis": 1779451558363
+    },
+    {
+      "id": "sync-1779451558728",
+      "createdAt": 1779451558728,
+      "counts": {
+        "tasks": 1,
+        "plots": 0,
+        "trees": 0,
+        "media": 0,
+        "tracks": 0
+      },
+      "clientTimeMillis": 1779451558179
+    },
+    {
+      "id": "sync-1779450876349",
+      "createdAt": 1779450876349,
+      "counts": {
+        "tasks": 0,
+        "plots": 0,
+        "trees": 0,
+        "media": 0,
+        "tracks": 0
+      },
+      "clientTimeMillis": 1779450875289
+    }
+  ],
+  "updatedAt": 1779700812215
+}

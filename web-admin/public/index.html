@@ -1,0 +1,396 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智调通 - 林业智能调查管理后台</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<div id="loginOverlay" style="position:fixed;inset:0;z-index:9999;background:var(--bg-sidebar);display:flex;align-items:center;justify-content:center">
+  <div style="background:var(--bg-surface);border-radius:var(--radius-xl);padding:40px;width:360px;box-shadow:var(--shadow-xl);text-align:center">
+    <div class="logo" style="width:48px;height:48px;margin:0 auto 16px;font-size:22px">智</div>
+    <h2 style="margin-bottom:8px">智调通管理后台</h2>
+    <p style="font-size:13px;color:var(--text-tertiary);margin-bottom:24px">请输入管理密码</p>
+    <input class="form-input" id="loginPassword" type="password" placeholder="管理密码" style="margin-bottom:12px;text-align:center" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-primary" style="width:100%" onclick="doLogin()">登 录</button>
+    <p id="loginError" style="font-size:12px;color:var(--berry);margin-top:8px;display:none"></p>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">智</div>
+      <div class="brand-text">
+        <h1>智调通</h1>
+        <p id="serverText">连接中…</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">概览</div>
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">数据总览</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">数据管理</div>
+        <button class="nav-item" data-view="records">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">调查记录</span>
+        </button>
+        <button class="nav-item" data-view="maps">
+          <span class="nav-icon">🗺️</span>
+          <span class="nav-label">样地分布</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">分析工具</div>
+        <button class="nav-item" data-view="stats">
+          <span class="nav-icon">📈</span>
+          <span class="nav-label">统计分析</span>
+        </button>
+        <button class="nav-item" data-view="forestry">
+          <span class="nav-icon">☁️</span>
+          <span class="nav-label">点云分析</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">系统</div>
+        <button class="nav-item" data-view="sync">
+          <span class="nav-icon">🔄</span>
+          <span class="nav-label">同步日志</span>
+          <span class="nav-badge" id="syncBadge">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-avatar">智</div>
+      <div class="sidebar-user">
+        <strong>管理员</strong>
+        <span>本地服务器</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Main Content ===== -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-breadcrumb">
+          <span>智调通</span>
+          <span class="sep">/</span>
+          <span class="current" id="viewTitle">数据总览</span>
+        </div>
+        <span class="topbar-subtitle" id="updatedText">等待数据同步</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="reportBtn" class="btn btn-warm btn-sm">📄 一键生成报告</button>
+        <button id="refreshBtn" class="btn btn-ghost btn-sm">🔄 刷新</button>
+        <a class="btn btn-primary btn-sm" href="/api/survey/export.xlsx">📥 导出Excel</a>
+        <a class="btn btn-ghost btn-sm" href="/api/survey/export.csv">📥 导出CSV</a>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="content-area">
+
+      <!-- ===== VIEW: Overview ===== -->
+      <section id="overview" class="view active">
+        <!-- Metric Cards -->
+        <div class="metric-grid">
+          <div class="metric-card trees">
+            <div class="metric-icon">🌳</div>
+            <div class="metric-value" id="taskCount">0</div>
+            <div class="metric-label">调查任务</div>
+          </div>
+          <div class="metric-card plots">
+            <div class="metric-icon">📍</div>
+            <div class="metric-value" id="plotCount">0</div>
+            <div class="metric-label">调查样地</div>
+          </div>
+          <div class="metric-card volume">
+            <div class="metric-icon">🪵</div>
+            <div class="metric-value" id="treeCount">0</div>
+            <div class="metric-label">林木记录</div>
+          </div>
+          <div class="metric-card carbon">
+            <div class="metric-icon">🌿</div>
+            <div class="metric-value" id="mediaCount">0</div>
+            <div class="metric-label">影像资料</div>
+          </div>
+          <div class="metric-card media">
+            <div class="metric-icon">🛰️</div>
+            <div class="metric-value" id="trackCount">0</div>
+            <div class="metric-label">轨迹点</div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="panel-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>📊 任务状态分布</h3>
+            </div>
+            <div class="card-body">
+              <div id="statusBars" class="bar-list"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>🕐 最近任务</h3>
+            </div>
+            <div class="card-body">
+              <div id="recentTasks" class="timeline"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: Records ===== -->
+      <section id="records" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h3>📋 调查记录</h3>
+            <div class="toolbar">
+              <div class="form-search" style="width:260px">
+                <span class="search-icon">🔍</span>
+                <input class="form-input" id="searchInput" type="search" placeholder="搜索任务、区域、树种…">
+              </div>
+              <select class="form-select" id="areaFilter" style="width:140px"></select>
+              <select class="form-select" id="statusFilter" style="width:140px"></select>
+              <select class="form-select" id="speciesFilter" style="width:140px"><option value="">全部树种</option></select>
+              <input class="form-input" id="dbhMin" type="number" step="0.1" placeholder="胸径≥(cm)" style="width:110px">
+              <input class="form-input" id="dbhMax" type="number" step="0.1" placeholder="胸径≤(cm)" style="width:110px">
+              <select class="form-select" id="healthFilter" style="width:130px"><option value="">全部健康</option><option value="GOOD">健康</option><option value="NORMAL">一般</option><option value="DISEASED">病虫害</option><option value="DEAD">枯死</option></select>
+            </div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th class="table-sort" data-sort="type">类型</th>
+                  <th class="table-sort" data-sort="name">任务</th>
+                  <th>区域</th>
+                  <th>负责人</th>
+                  <th>状态</th>
+                  <th>样地</th>
+                  <th>坐标</th>
+                  <th>树种</th>
+                  <th>胸径(cm)</th>
+                  <th>树高(m)</th>
+                  <th>健康</th>
+                </tr>
+              </thead>
+              <tbody id="recordRows"></tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <span style="font-size:12px;color:var(--text-tertiary)" id="recordCount">共 0 条记录</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: Maps ===== -->
+      <section id="maps" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h3>🗺️ 样地空间分布</h3>
+            <span style="font-size:12px;color:var(--text-tertiary)">基于经纬度坐标的可视化展示</span>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div id="mapContainer" style="width:100%;height:500px;background:var(--forest-50);border-radius:0 0 var(--radius-lg) var(--radius-lg);display:flex;align-items:center;justify-content:center">
+              <div class="empty-state">
+                <div class="empty-icon">🗺️</div>
+                <div class="empty-title">样地地图视图</div>
+                <div class="empty-desc" id="mapInfo">等待调查数据同步后自动生成样地分布图</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: Stats ===== -->
+      <section id="stats" class="view">
+        <div class="panel-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>🌳 树种分布</h3>
+            </div>
+            <div class="card-body">
+              <div id="speciesBars" class="bar-list"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>💚 健康状况</h3>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap">
+                <canvas id="healthChart" width="460" height="280"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:var(--space-5)">
+          <div class="card-header">
+            <h3>📍 区域任务量</h3>
+          </div>
+          <div class="card-body">
+            <div id="areaBars" class="bar-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: Sync ===== -->
+      <section id="sync" class="view">
+        <div class="card" style="margin-bottom:var(--space-5)">
+          <div class="card-body danger-zone">
+            <div>
+              <h3 style="font-size:15px;font-weight:700">📸 数据快照</h3>
+              <p style="font-size:13px;color:var(--text-tertiary);margin-top:4px">创建数据快照用于历史追溯和版本对比。</p>
+            </div>
+            <button id="snapshotBtn" class="btn btn-primary btn-sm">📸 创建快照</button>
+          </div>
+        </div>
+        <div id="snapshotsList" class="bar-list" style="margin-bottom:var(--space-5)"></div>
+        <div class="card" style="margin-bottom:var(--space-5)">
+          <div class="card-body danger-zone">
+            <div>
+              <h3 style="font-size:15px;font-weight:700">🔄 同步日志</h3>
+              <p style="font-size:13px;color:var(--text-tertiary);margin-top:4px">手机 App 点击"立即同步"后，记录会自动进入这里。</p>
+            </div>
+            <button id="clearBtn" class="btn btn-danger">🗑 清空后台数据</button>
+          </div>
+        </div>
+        <div id="syncEvents" class="timeline"></div>
+      </section>
+
+      <!-- ===== VIEW: Forestry (Point Cloud) ===== -->
+      <section id="forestry" class="view">
+        <!-- Stats Bar -->
+        <div class="stats-bar" id="forestrySummary" style="display:none">
+          <div class="stat-card">
+            <div class="stat-num green" id="fStatTrees">0</div>
+            <div class="stat-label">调查树木 (株)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num amber" id="fStatVolume">0</div>
+            <div class="stat-label">总蓄积量 (m³)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num pine" id="fStatCarbon">0</div>
+            <div class="stat-label">总碳储量 (t)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num stone" id="fStatBiomass">0</div>
+            <div class="stat-label">总生物量 (t)</div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <!-- Upload Panel -->
+          <div class="card">
+            <div class="card-header">
+              <h3>📤 上传点云数据</h3>
+            </div>
+            <div class="card-body">
+              <div class="upload-zone" id="forestryDropZone">
+                <div class="upload-icon">📂</div>
+                <div class="upload-title">点击或拖拽 LAS 文件到这里</div>
+                <div class="upload-hint">支持 .las 格式单木点云文件</div>
+              </div>
+              <input type="file" id="forestryFileInput" accept=".las" multiple style="display:none">
+              <div id="forestryFileList" style="margin-top:var(--space-3);font-size:13px;color:var(--text-tertiary)"></div>
+
+              <div class="form-row" style="margin-top:var(--space-4)">
+                <div class="form-group">
+                  <label class="form-label">树种</label>
+                  <input class="form-input" id="forestrySpecies" placeholder="如：杨树、松树">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">实测树高 (m)</label>
+                  <input class="form-input" id="forestryGtHeight" type="number" step="0.1" placeholder="可选">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">实测胸径 (m)</label>
+                  <input class="form-input" id="forestryGtDbh" type="number" step="0.01" placeholder="可选">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">实测冠幅 (m)</label>
+                  <input class="form-input" id="forestryGtCrown" type="number" step="0.1" placeholder="可选">
+                </div>
+              </div>
+
+              <div style="display:flex;gap:var(--space-2);margin-top:var(--space-4)">
+                <button id="forestryAnalyzeBtn" class="btn btn-primary">🔬 智能分析</button>
+                <button id="forestryBatchBtn" class="btn btn-secondary">📦 批量处理</button>
+              </div>
+
+              <div id="forestryLoading" style="display:none;text-align:center;padding:var(--space-5)">
+                <div class="spinner"></div>
+                <div style="font-size:13px;color:var(--text-tertiary);margin-top:var(--space-3)">正在分析点云数据...</div>
+                <div class="progress-bar-wrap" style="margin-top:var(--space-3)">
+                  <div class="progress-bar-fill" id="forestryProgress" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3D Viewer Panel -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🌐 3D 点云预览</h3>
+            </div>
+            <div class="card-body" style="padding:0">
+              <div class="viewer-container" id="forestryViewer"></div>
+              <div id="forestryViewerBtns" style="padding:var(--space-2) var(--space-3);display:flex;gap:var(--space-1);flex-wrap:wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card" id="forestryResultsCard" style="display:none;margin-top:var(--space-5)">
+          <div class="card-header">
+            <h3>📊 分析结果</h3>
+            <div style="display:flex;gap:var(--space-2)">
+              <button id="forestryExportReport" class="btn btn-secondary btn-sm">📄 导出报告</button>
+              <button id="forestryExportExcel" class="btn btn-secondary btn-sm">📥 导出 Excel</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>编号</th><th>树种</th><th>点云树高(m)</th><th>实测树高(m)</th><th>误差</th>
+                  <th>点云胸径(cm)</th><th>实测胸径(cm)</th><th>冠幅(m)</th>
+                  <th>蓄积量(m³)</th><th>碳储量(t)</th><th>3D</th>
+                </tr>
+              </thead>
+              <tbody id="forestryResultsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

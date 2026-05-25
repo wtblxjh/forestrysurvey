@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.ForestrySurvey" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#2F7D54</item>
+    </style>
+</resources>
