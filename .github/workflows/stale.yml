@@ -1,0 +1,16 @@
+﻿name: Close stale issues
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          days-before-stale: 30
+          days-before-close: 7
+          stale-issue-label: "stale"
+          stale-issue-message: "30 天无活动，将被自动关闭。如需继续，请回复。"
+          close-issue-message: "已自动关闭。"

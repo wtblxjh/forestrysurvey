@@ -1,0 +1,18 @@
+﻿name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+categories:
+  - title: "新功能"
+    labels: ["feature", "enhancement"]
+  - title: "Bug 修复"
+    labels: ["bug", "fix"]
+  - title: "依赖升级"
+    labels: ["dependencies"]
+  - title: "文档 & 工具"
+    labels: ["documentation", "chore"]
+change-template: "- $TITLE (#$NUMBER) @$AUTHOR"
+template: |
+  ## 变更日志
+
+  $CHANGES
+
+  **完整对比**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...v$RESOLVED_VERSION

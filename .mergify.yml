@@ -1,0 +1,22 @@
+﻿pull_request_rules:
+  - name: auto-merge CI-passed PRs
+    conditions:
+      - "#approved-reviews-by>=1"
+      - "check-success=CI Build"
+      - "check-success=CodeQL"
+      - "label!=work-in-progress"
+      - "base=master"
+    actions:
+      merge:
+        method: squash
+      label:
+        remove: ["ready-to-merge"]
+
+  - name: stale PR reminder
+    conditions:
+      - "updated-at<7 days ago"
+      - "-merged"
+      - "-closed"
+    actions:
+      comment:
+        message: "这个 PR 已经 7 天没有更新了，还需要继续吗？"
